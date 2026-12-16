@@ -1,0 +1,20 @@
+{
+  "how_to_add": "To add a scenario: copy one of the entries below, change the name and note, and list the project numbers to switch on (the # shown beside each project on the page; it is the same # as on the Excel Projects tab). For a scenario that also changes rates, dates, cash or assumptions: set it up on the page, click Share scenario, copy the code, and write \"code\": \"NR5-...\" in place of \"projects\". Keep the quotes, commas and brackets exactly as shown. At most 12 scenarios are shown.",
+  "scenarios": [
+    {
+      "name": "Baseline",
+      "note": "No new projects. Shows only the debt the Town already has or has approved.",
+      "projects": []
+    },
+    {
+      "name": "Fire station - new and renovate existing",
+      "note": "New fire station at the Salt Barn (full station) plus the new headquarters on Main Street from the two-station plan.",
+      "projects": [3, 8]
+    },
+    {
+      "name": "Fire stations + Senior Center at IRP",
+      "note": "Both fire station projects plus a senior center at IRP / Wheeler Barn (senior only).",
+      "projects": [3, 8, 7]
+    }
+  ]
+}

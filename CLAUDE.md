@@ -13,7 +13,7 @@ Both are generated from the same data, and a check proves they agree. Start ever
 - **Stick to the general format of the Town's baseline Excel sheets** (Arial, blue-on-yellow input cells, one row per fiscal year).
 - **Avoid complex formulas and show the math.** Workbook formulas are limited to IF, ROUND, SUMIF, SUMPRODUCT, PMT, MAX, MIN and IFERROR. If a result needs more than that, break it into visible steps.
 - **Organize scenarios cleanly** and show their effect on the figures the committee cares about: annual debt service, tax rate, the average single-family tax bill, and the Town's policy limits.
-- The owner (Leo) is **not a software developer**. Explain what you did in plain language, with the numbers before and after. He reviews by reading your summary and merging the pull request.
+- The owner (Leo) is **not a software developer**. Explain what you did in plain language, with the numbers before and after. He reviews by reading your summary after the change is live.
 - **Never invent a number.** Every preloaded figure needs a source on the workbook's Sources tab. If something is unknown or unverified, say so and leave it flagged.
 
 ## This repository and the site are public
@@ -21,7 +21,7 @@ Both are generated from the same data, and a check proves they agree. Start ever
 - Do not commit personal information, email addresses, credentials, or private correspondence.
 - Do not add Town source documents (debt schedule files, policy PDFs) without Leo's explicit approval. The numbers taken from them are already in `build/`.
 - Keep the "planning aid, placeholders, not an official Town publication" wording on the page and in the README.
-- Work on a branch and open a pull request. Never force-push. Never rewrite history.
+- **No pull requests.** This is a small solo project: once `make.py` ends with ALL GOOD, commit and merge straight to `main` (merging updates the live site). Do not open a pull request unless Leo asks for one. Never force-push. Never rewrite history.
 
 ## Layout
 
@@ -53,7 +53,7 @@ docs/                   STATUS.md (start here) and facts-and-assumptions.md
 3. Run `python3 build/make.py`. It must end with **ALL GOOD**. Do not commit a build that stops earlier.
 4. If any number a reader sees changed, bump `"version"` in `build/data.json` (and `"asof"`), and add a line to the workbook's "WHAT CHANGED" list in `build_workbook.py`.
 5. Update `docs/STATUS.md`.
-6. Commit the sources **and** the regenerated `index.html` and `downloads/` files together. In the pull request, say in plain language what changed, which numbers moved and by how much, and what `make.py` reported.
+6. Commit the sources **and** the regenerated `index.html` and `downloads/` files together. In the commit message and in your summary to Leo, say in plain language what changed, which numbers moved and by how much, and what `make.py` reported.
 
 ## Things that are easy to break
 

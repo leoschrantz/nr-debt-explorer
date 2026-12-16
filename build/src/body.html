@@ -1,0 +1,134 @@
+<div class="app" id="app">
+<header class="top gut">
+  <div class="ttl">
+    <h1>North Reading Debt Scenario Explorer</h1>
+    <div class="sub" id="subline">FY2026–FY2060 · version __VER__ (__ASOF__) · companion to the Excel calculator, where every assumption is cited on the Sources tab</div>
+  </div>
+  <div class="tools">
+    <button class="btn primary" id="shareBtn" type="button" aria-expanded="false" aria-controls="sharePanel">Share scenario</button>
+    <button class="btn" id="pinBtn" type="button" title="Hold the current scenario as a dashed comparison line, then change the toggles to compare another option against it.">Pin to compare</button>
+    <button class="btn" id="tableBtn" type="button">Table view</button>
+    <button class="btn" id="themeBtn" type="button">Dark / light</button>
+    <button class="btn" id="resetBtn" type="button">Reset all</button>
+  </div>
+</header>
+<section class="sharepanel gut" id="sharePanel" hidden>
+  <div class="sharegrid">
+    <div>
+      <h3>Send this scenario to someone</h3>
+      <p id="shareIntro">Name it, then copy the code and paste it into an email or text. Anyone who opens this explorer can load the code and see exactly what you see.</p>
+      <input class="btn" id="scenName" placeholder="Scenario name" style="width:100%;cursor:text" maxlength="60">
+      <textarea id="codeOut" readonly aria-label="Scenario code" style="margin-top:6px"></textarea>
+      <div class="row">
+        <button class="btn primary" id="linkBtn" type="button">Copy link</button>
+        <button class="btn primary" id="copyBtn" type="button">Copy code</button>
+        <button class="btn" id="saveBtn" type="button" title="Downloads one HTML file with this scenario baked in. It opens with your settings and stays fully interactive.">Save as a file</button>
+        <button class="btn" id="browserSaveBtn" type="button" title="Keeps this scenario in this browser only, so you can come back to it.">Save in this browser</button>
+        <span class="msg" id="copyMsg" role="status"></span>
+      </div>
+    </div>
+    <div>
+      <h3>Load a scenario someone sent you</h3>
+      <p>Paste a scenario code here. Loading replaces the current toggles and settings.</p>
+      <textarea id="codeIn" aria-label="Paste a scenario code" placeholder="NR5-… ."></textarea>
+      <div class="row">
+        <button class="btn" id="loadBtn" type="button">Load code</button>
+        <span class="msg" id="loadMsg" role="status"></span>
+      </div>
+      <div id="savesBox" hidden>
+        <h3 style="margin-top:12px">Saved in this browser</h3>
+        <ul class="savelist" id="saveList"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="layout">
+  <aside class="side gut">
+    <h2 class="sec">Assumptions</h2>
+    <details class="asm"><summary>Tax base &amp; budget</summary>
+      <div class="asmgrid">
+        <label for="a_av">Total assessed value ($)</label><input id="a_av" data-a="av">
+        <label for="a_avgHome">Avg single-family home ($)</label><input id="a_avgHome" data-a="avgHome">
+        <label for="a_gfRev">General fund revenues / budget ($)</label><input id="a_gfRev" data-a="gfRev">
+        <label for="a_netRev">Net Revenue, town policy definition ($)</label><input id="a_netRev" data-a="netRev">
+      </div>
+      <div class="pcalc">Assessed value and average home are a matched FY2025 pair (DLS). The Town’s October 2026 ballot notice used an average home of $883,502 at FY2026 rates. Update both numbers together when the FY2027 values are certified. Net Revenue (policy §5.10A) = taxes + state aid + local receipts − exclusions − SBAB.</div>
+    </details>
+    <details class="asm"><summary>Escalation &amp; rates</summary>
+      <div class="asmgrid">
+        <label for="a_bldgEsc">Construction escalation (%/yr)</label><input id="a_bldgEsc" data-a="bldgEsc" data-pct="1">
+        <label for="a_landEsc">Land escalation (%/yr)</label><input id="a_landEsc" data-a="landEsc" data-pct="1">
+        <label for="a_earnRate">Earnings rate on town cash (%/yr)</label><input id="a_earnRate" data-a="earnRate" data-pct="1">
+      </div>
+    </details>
+    <details class="asm"><summary>Cash, reserves &amp; land-sale fund</summary>
+      <div class="asmgrid">
+        <label for="a_freeCash">Certified free cash ($), 7/1/2024</label><input id="a_freeCash" data-a="freeCash">
+        <label for="a_stab">Stabilization Fund ($), 9/10/2026</label><input id="a_stab" data-a="stab">
+        <label for="a_cisf">Capital Improvement Stabilization ($), 9/10/2026</label><input id="a_cisf" data-a="cisf">
+        <label for="a_landFund">Sale of Town-Owned Land fund ($), 9/10/2026</label><input id="a_landFund" data-a="landFund">
+        <label for="a_fcFloorPct">Free cash to keep (% of budget)</label><input id="a_fcFloorPct" data-a="fcFloorPct" data-pct="1">
+        <label for="a_stabFloorPct">Stabilization to keep (% of Net Revenue)</label><input id="a_stabFloorPct" data-a="stabFloorPct" data-pct="1">
+        <label for="a_cisfFloorPct">CISF to keep (% of Net Revenue)</label><input id="a_cisfFloorPct" data-a="cisfFloorPct" data-pct="1">
+      </div>
+      <div id="cashCalc"></div>
+      <div class="pcalc">Floors follow the Town’s adopted policy (§5.10): free cash at least 5% of budget, Stabilization at least 10% of Net Revenue with no more than one third drawn in a year, CISF 1–2% of Net Revenue. Land-sale money can only pay for capital or debt (MGL c.44 §63).</div>
+    </details>
+    <h2 class="sec">Projects — switch on, click a name to edit</h2>
+    <div id="plist"></div>
+    <button class="btn addbtn" id="addBtn" type="button">+ Add a custom project</button>
+  </aside>
+  <main class="main gut">
+    <div id="warns"></div>
+    <div class="card" id="committeeBox" hidden>
+      <h3>Committee scenarios</h3>
+      <div class="note">Pick a scenario to load it, then adjust anything you like. The figures in this table use the default assumptions and each project’s default timing and rate.</div>
+      <div class="csw"><table class="tv cs" id="csTable"></table></div>
+      <div class="pcalc" id="csNote"></div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div id="chartsView">
+      <div class="card">
+        <h3>Annual tax-levy debt service</h3>
+        <div class="note">Existing debt, including approved estimates (ladder truck, Burroughs Bridge, Voke), stacked with the projects you switch on. Existing excluded debt is in shades of blue, existing within-levy debt in shades of orange, and each project you switch on gets its own color. Click a legend item to hide or show that layer. Hiding a layer changes this chart only; the tiles and table always include everything.</div>
+        <div class="legend" id="barLegend"></div>
+        <div id="barChart"></div>
+      </div>
+      <div class="card">
+        <h3>Added annual tax on the average single-family home, new projects only</h3>
+        <div class="note">Debt-excluded projects only, because within-levy projects do not change the tax rate. Average home value held constant.</div>
+        <div class="legend" id="lineLegend"></div>
+        <div id="lineChart"></div>
+      </div>
+      <div class="card">
+        <h3>The debt cliff: excluded debt service against the level-impact baseline</h3>
+        <div class="note">About $4.75M a year of MS/HS-era debt retires after FY2037. In years where the blue line sits below the dashed baseline, the Town can take on new debt with <b>no increase</b> over today’s peak excluded tax bill.</div>
+        <div id="cliffChart"></div>
+        <h3 style="margin-top:14px">Sequencing: supportable new borrowing by debt-start year</h3>
+        <div class="note" id="seqNote"></div>
+        <div id="seqChart"></div>
+      </div>
+    </div>
+    <div id="tableView" class="card" hidden>
+      <h3>Year-by-year table</h3>
+      <div class="note">The same numbers as the charts, computed the same way the Excel workbook computes them.</div>
+      <div class="twrap"><table class="tv" id="tvTable"></table></div>
+    </div>
+    <div class="foot" id="dlBox" hidden><b>Downloads.</b> <a href="downloads/North%20Reading%20Debt%20Schedule%20Calculator.xlsx">Excel workbook (the system of record)</a> · <a href="downloads/North%20Reading%20Debt%20Scenario%20Explorer.html">offline copy of this page</a></div>
+    <div class="foot" id="foot">
+      <b>How the math works.</b> Costs escalate from each estimate’s basis year to the year before debt starts (the construction year).
+      Amount borrowed = escalated total × (1 − grants %) − cash applied − land-sale fund applied. Level principal = equal principal, declining payments.
+      Level payment = constant payment. Tax on the average home = excluded debt service ÷ total assessed value × average home value.
+      Cash and land-sale money that is spent stops earning interest, and that lost income is an operating-budget cost every year.
+      Policy checks reflect the Town’s adopted §5.10 policies (FinCom 11/8/2023): within-levy debt service no more than 2.5% of Net Revenue, plus the reserve floors shown in the cash section.
+      Principal deferral models interest-only years at the front of a schedule; Massachusetts law (c.44 §19) allows about one to two per issue.
+      Interest rates are held flat, so stress-test by editing a project’s rate up or down 0.5 to 1.0 points.
+      <b>Data dates.</b> Existing debt is from the Town’s FY2027 debt schedules. Tax base and budget are FY2025 actuals from the Massachusetts DLS Gateway (pulled 8/1/2026).
+      Stabilization, CISF and land-sale fund balances are from the Town’s October 2026 warrant (as of 9/10/2026); free cash is the 7/1/2024 certification and should be updated.
+      Rate guidance was last reviewed in August 2026. Debt-cliff capacity is a planning approximation that treats the start year as the binding year.
+      This page is a planning aid; project costs are placeholders until Town studies replace them, and the Excel file is the system of record.
+    </div>
+  </main>
+</div>
+<div class="tooltip" id="tip"></div>
+</div>
